@@ -18,3 +18,5 @@ Granular web novel discovery and cross-site reading tracker.
 - Never hardcode secrets; read validated env vars from `apps/api/src/config/`.
 
 - **Strict Typing (No `any`):** Never use TypeScript's `any` type. Use `unknown` for untrusted/external data and narrow it with Zod schemas (in `packages/shared`) or type guards before use.
+
+- Database: PostgreSQL (ORM: Drizzle ORM + postgres.js)

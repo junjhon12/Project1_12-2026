@@ -3,11 +3,14 @@
      "private": true,
      "scripts": {
      "dev:web": "pnpm --filter web dev",
-     "dev:api": "pnpm --filter api dev",
-     "db:up": "docker compose -f infra/docker-compose.yml up -d",
-     "db:down": "docker compose -f infra/docker-compose.yml down",
-     "lint": "eslint .",
-     "typecheck": "pnpm -r typecheck"
+      "dev:api": "pnpm --filter api dev",
+      "db:up": "docker compose -f infra/docker-compose.yml up -d",
+      "db:down": "docker compose -f infra/docker-compose.yml down",
+      "db:generate": "pnpm --filter api db:generate",
+      "db:push": "pnpm --filter api db:push",
+      "db:seed": "pnpm --filter api db:seed",
+      "lint": "eslint .",
+      "typecheck": "pnpm -r typecheck"
      },
      "devDependencies": {
      "@eslint/js": "^10.0.1",
