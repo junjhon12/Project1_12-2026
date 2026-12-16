@@ -16,3 +16,5 @@ Granular web novel discovery and cross-site reading tracker.
 - Keep Next.js `app/` route files thin; put UI and state in `apps/web/src/features/`.
 - Keep files under ~200 lines; split complex SQL into `*.query.ts`.
 - Never hardcode secrets; read validated env vars from `apps/api/src/config/`.
+
+- **Strict Typing (No `any`):** Never use TypeScript's `any` type. Use `unknown` for untrusted/external data and narrow it with Zod schemas (in `packages/shared`) or type guards before use.
