@@ -5,6 +5,7 @@ import type { HealthResponse } from "@project1/shared";
 import { env } from "./config/env";
 import { authRouter } from "./features/auth/auth.routes";
 import { novelsRouter } from "./features/novels/novels.routes";
+import { trackerRouter } from "./features/tracker/tracker.routes";
 import { errorHandler } from "./middleware/errorHandler";
 
 const app = express();
@@ -22,6 +23,7 @@ app.get("/api/health", (_req: Request, res: Response<HealthResponse>) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/novels", novelsRouter);
+app.use("/api/tracker", trackerRouter);
 
 app.use(errorHandler);
 
