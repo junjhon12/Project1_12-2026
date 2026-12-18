@@ -1,4 +1,5 @@
 import type { NovelStatus, NovelSummary } from "@project1/shared";
+import { TrackNovelButton } from "@/features/tracker/TrackNovelButton";
 
 interface NovelCardProps {
   novel: NovelSummary;
@@ -62,7 +63,8 @@ export function NovelCard({ novel, onTagClick }: NovelCardProps) {
           ))}
         </div>
 
-        <div className="mt-3 flex justify-end">
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <TrackNovelButton novelId={novel.id} />
           <a
             href={novel.sourceUrl}
             target="_blank"
