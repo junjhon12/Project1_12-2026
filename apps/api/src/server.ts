@@ -7,6 +7,7 @@ import { authRouter } from "./features/auth/auth.routes";
 import { novelsRouter } from "./features/novels/novels.routes";
 import { trackerRouter } from "./features/tracker/tracker.routes";
 import { errorHandler } from "./middleware/errorHandler";
+import { reviewsRouter } from "./features/reviews/reviews.routes";
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.get("/api/health", (_req: Request, res: Response<HealthResponse>) => {
 app.use("/api/auth", authRouter);
 app.use("/api/novels", novelsRouter);
 app.use("/api/tracker", trackerRouter);
+app.use("/api/reviews", reviewsRouter);
 
 app.use(errorHandler);
 

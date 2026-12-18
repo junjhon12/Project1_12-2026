@@ -97,3 +97,46 @@ export async function searchNovels(
     },
   };
 }
+
+export async function getNovelBySlug(
+  slug: string
+): Promise<NovelSummary | null> {
+  const [novel] = await db
+    .select()
+    .from(novels)
+    .where(eq(novels.slug, slug))
+    .limit(1);
+
+  if (!novel) {
+    return null;
+  }
+
+  const tagRows = await db
+    .select({
+      id: tags.id,
+      name: tags.name,
+      slug: tags.slug,
+      category: tags.category,
+    })
+    .from(novelTags)
+    .innerJoin(tags, eq(novelTags.tagId, tags.id))
+    .where(eq(novelTags.novelId, novel.id))
+    .orderBy(asc(tags.category), asc(tags.name));
+
+  return {
+    id: novel.id,
+    slug: novel.slug,
+    title: novel.title,
+    authorName: novel.authorName,
+    synopsis: novel.synopsis,
+    status: novel.status,
+    chapterCount: novel.chapterCount,
+    sourcePlatform: novel.sourcePlatform,
+    sourceUrl: novel.sourceUrl,
+    coverUrl: novel.coverUrl,
+    averageRating: novel.avgRating.toFixed(2),
+    ratingCount: novel.ratingCount,
+    lastChapterAt: novel.lastChapterAt.toISOString(),
+    tags: tagRows,
+  };
+}

@@ -10,3 +10,4 @@ export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 export * from "./schemas/novel";
 export * from "./schemas/auth";
 export * from "./schemas/tracker";
+export * from "./schemas/review";
