@@ -1,5 +1,6 @@
 import type { NovelStatus, NovelSummary } from "@project1/shared";
 import { TrackNovelButton } from "@/features/tracker/TrackNovelButton";
+import Link from "next/link";
 
 interface NovelCardProps {
   novel: NovelSummary;
@@ -19,7 +20,14 @@ export function NovelCard({ novel, onTagClick }: NovelCardProps) {
       <div>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-white">{novel.title}</h2>
+            <h2 className="text-lg font-semibold text-white">
+              <Link
+                href={`/novels/${novel.slug}`}
+                className="transition hover:text-indigo-300"
+              >
+                {novel.title}
+              </Link>
+            </h2>
             <p className="text-xs text-slate-400">
               by <span className="text-slate-300">{novel.authorName}</span> ·{" "}
               <span>{novel.sourcePlatform}</span>

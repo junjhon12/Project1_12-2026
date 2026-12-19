@@ -1,19 +1,24 @@
 import { z } from "zod";
 import {
   AuthResponseSchema,
+  NovelSummarySchema,
   PaginatedNovelsResponseSchema,
+  ReviewSchema,
   TagSchema,
   TrackerEntrySchema,
   TrackerLibraryItemSchema,
   type AuthResponse,
   type LoginInput,
   type NovelSearchQuery,
+  type NovelSummary,
   type PaginatedNovelsResponse,
   type ReadingStatus,
   type RegisterInput,
+  type ReviewDTO,
   type TagDTO,
   type TrackerEntryDTO,
   type TrackerLibraryItemDTO,
+  type UpsertReviewInput,
   type UpsertTrackerInput,
 } from "@project1/shared";
 import { buildSearchParams } from "@/features/discovery/filterUrl";
@@ -23,6 +28,7 @@ const API_BASE_URL =
 
 const TagListSchema = z.array(TagSchema);
 const TrackerLibrarySchema = z.array(TrackerLibraryItemSchema);
+const ReviewListSchema = z.array(ReviewSchema);
 const ApiErrorSchema = z.object({ error: z.string() });
 
 async function readErrorMessage(
@@ -176,5 +182,69 @@ export async function deleteTrackerEntry(novelId: number): Promise<void> {
   });
   if (!res.ok) {
     throw new Error(await readErrorMessage(res, "Failed to remove entry"));
+  }
+}
+
+// --- Novel Details & Reviews ---
+
+export async function fetchNovelBySlug(
+  slug: string
+): Promise<NovelSummary | null> {
+  const res = await fetch(
+    `${API_BASE_URL}/api/novels/${encodeURIComponent(slug)}`,
+    { cache: "no-store" }
+  );
+
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    throw new Error(`Failed to fetch novel (${res.status})`);
+  }
+
+  const data: unknown = await res.json();
+  return NovelSummarySchema.parse(data);
+}
+
+export async function fetchReviewsForNovel(
+  novelId: number
+): Promise<ReviewDTO[]> {
+  const res = await fetch(`${API_BASE_URL}/api/reviews/novel/${novelId}`, {
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch reviews (${res.status})`);
+  }
+
+  const data: unknown = await res.json();
+  return ReviewListSchema.parse(data);
+}
+
+export async function upsertReview(
+  novelId: number,
+  input: UpsertReviewInput
+): Promise<ReviewDTO> {
+  const res = await fetch(`${API_BASE_URL}/api/reviews/novel/${novelId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify(input),
+  });
+
+  if (!res.ok) {
+    throw new Error(await readErrorMessage(res, "Failed to save review"));
+  }
+
+  const data: unknown = await res.json();
+  return ReviewSchema.parse(data);
+}
+
+export async function deleteReview(novelId: number): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/api/reviews/novel/${novelId}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    throw new Error(await readErrorMessage(res, "Failed to delete review"));
   }
 }
