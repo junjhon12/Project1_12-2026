@@ -1,13 +1,19 @@
 import { z } from "zod";
 import {
   AuthResponseSchema,
+  ListDetailSchema,
+  ListSummarySchema,
   NovelSummarySchema,
   PaginatedNovelsResponseSchema,
   ReviewSchema,
   TagSchema,
   TrackerEntrySchema,
   TrackerLibraryItemSchema,
+  type AddListItemInput,
   type AuthResponse,
+  type CreateListInput,
+  type ListDetailDTO,
+  type ListSummaryDTO,
   type LoginInput,
   type NovelSearchQuery,
   type NovelSummary,
@@ -18,6 +24,7 @@ import {
   type TagDTO,
   type TrackerEntryDTO,
   type TrackerLibraryItemDTO,
+  type UpdateListInput,
   type UpsertReviewInput,
   type UpsertTrackerInput,
 } from "@project1/shared";
@@ -29,6 +36,7 @@ const API_BASE_URL =
 const TagListSchema = z.array(TagSchema);
 const TrackerLibrarySchema = z.array(TrackerLibraryItemSchema);
 const ReviewListSchema = z.array(ReviewSchema);
+const ListSummaryListSchema = z.array(ListSummarySchema);
 const ApiErrorSchema = z.object({ error: z.string() });
 
 async function readErrorMessage(
@@ -246,5 +254,123 @@ export async function deleteReview(novelId: number): Promise<void> {
 
   if (!res.ok) {
     throw new Error(await readErrorMessage(res, "Failed to delete review"));
+  }
+}
+
+// --- Reading Lists ---
+
+export async function fetchPublicLists(): Promise<ListSummaryDTO[]> {
+  const res = await fetch(`${API_BASE_URL}/api/lists`, {
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch public lists (${res.status})`);
+  }
+  const data: unknown = await res.json();
+  return ListSummaryListSchema.parse(data);
+}
+
+export async function fetchMyLists(): Promise<ListSummaryDTO[]> {
+  const res = await fetch(`${API_BASE_URL}/api/lists/me`, {
+    credentials: "include",
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(await readErrorMessage(res, "Failed to load your lists"));
+  }
+  const data: unknown = await res.json();
+  return ListSummaryListSchema.parse(data);
+}
+
+export async function fetchListDetail(
+  listId: number
+): Promise<ListDetailDTO | null> {
+  const res = await fetch(`${API_BASE_URL}/api/lists/${listId}`, {
+    credentials: "include",
+    cache: "no-store",
+  });
+  if (res.status === 404 || res.status === 403) return null;
+  if (!res.ok) {
+    throw new Error(await readErrorMessage(res, "Failed to load list"));
+  }
+  const data: unknown = await res.json();
+  return ListDetailSchema.parse(data);
+}
+
+export async function createReadingList(
+  input: CreateListInput
+): Promise<ListSummaryDTO> {
+  const res = await fetch(`${API_BASE_URL}/api/lists`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) {
+    throw new Error(await readErrorMessage(res, "Failed to create list"));
+  }
+  const data: unknown = await res.json();
+  return ListSummarySchema.parse(data);
+}
+
+export async function updateReadingList(
+  listId: number,
+  input: UpdateListInput
+): Promise<ListSummaryDTO> {
+  const res = await fetch(`${API_BASE_URL}/api/lists/${listId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) {
+    throw new Error(await readErrorMessage(res, "Failed to update list"));
+  }
+  const data: unknown = await res.json();
+  return ListSummarySchema.parse(data);
+}
+
+export async function deleteReadingList(listId: number): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/api/lists/${listId}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+  if (!res.ok) {
+    throw new Error(await readErrorMessage(res, "Failed to delete list"));
+  }
+}
+
+export async function addNovelToList(
+  listId: number,
+  input: AddListItemInput
+): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/api/lists/${listId}/items`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) {
+    throw new Error(
+      await readErrorMessage(res, "Failed to add novel to list")
+    );
+  }
+}
+
+export async function removeNovelFromList(
+  listId: number,
+  novelId: number
+): Promise<void> {
+  const res = await fetch(
+    `${API_BASE_URL}/api/lists/${listId}/items/${novelId}`,
+    {
+      method: "DELETE",
+      credentials: "include",
+    }
+  );
+  if (!res.ok) {
+    throw new Error(
+      await readErrorMessage(res, "Failed to remove novel from list")
+    );
   }
 }

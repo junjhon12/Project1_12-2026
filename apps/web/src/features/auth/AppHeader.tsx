@@ -36,6 +36,12 @@ export function AppHeader() {
           >
             My Library
           </Link>
+          <Link
+            href="/lists"
+            className="text-sm text-slate-300 transition hover:text-white"
+          >
+            Lists
+          </Link>
         </nav>
 
         <div className="flex items-center gap-3 text-sm">

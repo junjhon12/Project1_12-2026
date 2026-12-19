@@ -4,6 +4,7 @@ import type { NovelStatus } from "@project1/shared";
 import { ReviewsSection } from "@/features/reviews/ReviewsSection";
 import { TrackNovelButton } from "@/features/tracker/TrackNovelButton";
 import { fetchNovelBySlug, fetchReviewsForNovel } from "@/lib/api";
+import { AddToListButton } from "@/features/lists/AddToListButton";
 
 interface NovelDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -90,7 +91,10 @@ export default async function NovelDetailPage({
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-4">
-          <TrackNovelButton novelId={novel.id} />
+          <div className="flex flex-wrap items-center gap-3">
+            <TrackNovelButton novelId={novel.id} />
+            <AddToListButton novelId={novel.id} />
+          </div>
           <a
             href={novel.sourceUrl}
             target="_blank"
