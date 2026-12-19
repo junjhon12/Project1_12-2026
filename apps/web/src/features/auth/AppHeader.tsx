@@ -49,10 +49,13 @@ export function AppHeader() {
             <span className="text-xs text-slate-500">Checking session...</span>
           ) : user ? (
             <>
-              <span className="hidden text-slate-400 sm:inline">
+              <Link
+                href={`/users/${encodeURIComponent(user.username)}`}
+                className="hidden text-slate-400 transition hover:text-white sm:inline"
+              >
                 Signed in as{" "}
                 <strong className="text-slate-200">{user.username}</strong>
-              </span>
+              </Link>
               <button
                 type="button"
                 onClick={() => void handleLogout()}

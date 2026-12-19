@@ -12,3 +12,4 @@ export * from "./schemas/auth";
 export * from "./schemas/tracker";
 export * from "./schemas/review";
 export * from "./schemas/list";
+export * from "./schemas/profile";

@@ -9,6 +9,7 @@ import { trackerRouter } from "./features/tracker/tracker.routes";
 import { errorHandler } from "./middleware/errorHandler";
 import { reviewsRouter } from "./features/reviews/reviews.routes";
 import { listsRouter } from "./features/lists/lists.routes";
+import { usersRouter } from "./features/users/users.routes";
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.use("/api/novels", novelsRouter);
 app.use("/api/tracker", trackerRouter);
 app.use("/api/reviews", reviewsRouter);
 app.use("/api/lists", listsRouter);
+app.use("/api/users", usersRouter);
 
 app.use(errorHandler);
 

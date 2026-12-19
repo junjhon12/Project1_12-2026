@@ -5,6 +5,7 @@ import {
   ListSummarySchema,
   NovelSummarySchema,
   PaginatedNovelsResponseSchema,
+  PublicUserProfileSchema,
   ReviewSchema,
   TagSchema,
   TrackerEntrySchema,
@@ -18,6 +19,7 @@ import {
   type NovelSearchQuery,
   type NovelSummary,
   type PaginatedNovelsResponse,
+  type PublicUserProfileDTO,
   type ReadingStatus,
   type RegisterInput,
   type ReviewDTO,
@@ -373,4 +375,23 @@ export async function removeNovelFromList(
       await readErrorMessage(res, "Failed to remove novel from list")
     );
   }
+}
+
+// --- Public Profiles ---
+
+export async function fetchUserProfile(
+  username: string
+): Promise<PublicUserProfileDTO | null> {
+  const res = await fetch(
+    `${API_BASE_URL}/api/users/${encodeURIComponent(username)}`,
+    { cache: "no-store" }
+  );
+
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    throw new Error(`Failed to fetch user profile (${res.status})`);
+  }
+
+  const data: unknown = await res.json();
+  return PublicUserProfileSchema.parse(data);
 }

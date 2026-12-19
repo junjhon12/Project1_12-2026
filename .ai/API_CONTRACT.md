@@ -26,3 +26,6 @@
 - `DELETE /api/lists/:listId` — Requires auth & ownership; deletes a list.
 - `POST /api/lists/:listId/items` — Requires auth & ownership; adds/updates `{ novelId, note }` in a list.
 - `DELETE /api/lists/:listId/items/:novelId` — Requires auth & ownership; removes a novel from a list.
+
+## User Profiles (`/api/users`)
+- `GET /api/users/:username` — Public; returns `PublicUserProfileDTO` with reading stats, reviews, and public lists (404 if missing).
