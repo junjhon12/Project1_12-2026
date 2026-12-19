@@ -42,6 +42,12 @@ export function AppHeader() {
           >
             Lists
           </Link>
+          <Link
+            href="/novels/new"
+            className="text-sm text-slate-300 transition hover:text-white"
+          >
+            Submit
+          </Link>
         </nav>
 
         <div className="flex items-center gap-3 text-sm">

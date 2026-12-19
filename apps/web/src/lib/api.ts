@@ -29,6 +29,7 @@ import {
   type UpdateListInput,
   type UpsertReviewInput,
   type UpsertTrackerInput,
+  type CreateNovelInput,
 } from "@project1/shared";
 import { buildSearchParams } from "@/features/discovery/filterUrl";
 
@@ -394,4 +395,22 @@ export async function fetchUserProfile(
 
   const data: unknown = await res.json();
   return PublicUserProfileSchema.parse(data);
+}
+
+export async function submitNovel(
+  input: CreateNovelInput
+): Promise<NovelSummary> {
+  const res = await fetch(`${API_BASE_URL}/api/novels`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify(input),
+  });
+
+  if (!res.ok) {
+    throw new Error(await readErrorMessage(res, "Failed to submit novel"));
+  }
+
+  const data: unknown = await res.json();
+  return NovelSummarySchema.parse(data);
 }

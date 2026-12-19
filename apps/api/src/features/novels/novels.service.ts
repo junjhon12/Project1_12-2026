@@ -4,6 +4,7 @@ import type {
   NovelSummary,
   PaginatedNovelsResponse,
   TagDTO,
+  CreateNovelInput
 } from "@project1/shared";
 import { db } from "../../db/client";
 import { novelTags, novels, tags } from "../../db/schema";
@@ -139,4 +140,109 @@ export async function getNovelBySlug(
     lastChapterAt: novel.lastChapterAt.toISOString(),
     tags: tagRows,
   };
+}
+
+export class NovelError extends Error {
+  public readonly statusCode: number;
+
+  constructor(message: string, statusCode: number) {
+    super(message);
+    this.name = "NovelError";
+    this.statusCode = statusCode;
+  }
+}
+
+function toSlug(title: string): string {
+  const base = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 120);
+  return base || "novel";
+}
+
+export async function createNovel(
+  input: CreateNovelInput
+): Promise<NovelSummary> {
+  const slug = toSlug(input.title);
+
+  const [existing] = await db
+    .select({ id: novels.id })
+    .from(novels)
+    .where(eq(novels.slug, slug))
+    .limit(1);
+
+  if (existing) {
+    throw new NovelError(
+      "A novel with a similar title already exists in the catalog",
+      409
+    );
+  }
+
+  return db.transaction(async (tx) => {
+    const [created] = await tx
+      .insert(novels)
+      .values({
+        slug,
+        title: input.title,
+        authorName: input.authorName,
+        synopsis: input.synopsis,
+        status: input.status,
+        chapterCount: input.chapterCount,
+        sourcePlatform: input.sourcePlatform,
+        sourceUrl: input.sourceUrl,
+        coverUrl: input.coverUrl ?? null,
+        avgRating: 0,
+        ratingCount: 0,
+        lastChapterAt: new Date(),
+      })
+      .returning();
+
+    if (!created) {
+      throw new NovelError("Failed to create novel", 500);
+    }
+
+    const uniqueTagIds = Array.from(new Set(input.tagIds));
+    let attachedTags: TagDTO[] = [];
+
+    if (uniqueTagIds.length > 0) {
+      const validTags = await tx
+        .select({
+          id: tags.id,
+          name: tags.name,
+          slug: tags.slug,
+          category: tags.category,
+        })
+        .from(tags)
+        .where(inArray(tags.id, uniqueTagIds))
+        .orderBy(asc(tags.category), asc(tags.name));
+
+      if (validTags.length > 0) {
+        await tx.insert(novelTags).values(
+          validTags.map((tag) => ({
+            novelId: created.id,
+            tagId: tag.id,
+          }))
+        );
+        attachedTags = validTags;
+      }
+    }
+
+    return {
+      id: created.id,
+      slug: created.slug,
+      title: created.title,
+      authorName: created.authorName,
+      synopsis: created.synopsis,
+      status: created.status,
+      chapterCount: created.chapterCount,
+      sourcePlatform: created.sourcePlatform,
+      sourceUrl: created.sourceUrl,
+      coverUrl: created.coverUrl,
+      averageRating: created.avgRating.toFixed(2),
+      ratingCount: created.ratingCount,
+      lastChapterAt: created.lastChapterAt.toISOString(),
+      tags: attachedTags,
+    };
+  });
 }

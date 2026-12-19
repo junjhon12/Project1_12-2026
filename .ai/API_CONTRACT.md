@@ -29,3 +29,5 @@
 
 ## User Profiles (`/api/users`)
 - `GET /api/users/:username` — Public; returns `PublicUserProfileDTO` with reading stats, reviews, and public lists (404 if missing).
+
+- `POST /api/novels` — Requires auth; validates `CreateNovelInputSchema`, creates a novel + `novel_tags` inside a transaction, and returns the created `NovelSummary` (`409` on duplicate slug).

@@ -1,11 +1,22 @@
 import { Router, type NextFunction, type Request, type Response } from "express";
 import {
+  CreateNovelInputSchema,
   NovelSearchQuerySchema,
   type NovelSummary,
   type PaginatedNovelsResponse,
   type TagDTO,
 } from "@project1/shared";
-import { getNovelBySlug, listAllTags, searchNovels } from "./novels.service";
+import {
+  requireAuth,
+  type AuthenticatedRequest,
+} from "../../middleware/requireAuth";
+import {
+  NovelError,
+  createNovel,
+  getNovelBySlug,
+  listAllTags,
+  searchNovels,
+} from "./novels.service";
 
 export const novelsRouter = Router();
 
@@ -63,6 +74,33 @@ novelsRouter.get(
       const result = await searchNovels(filters);
       res.json(result);
     } catch (err: unknown) {
+      next(err);
+    }
+  }
+);
+
+novelsRouter.post(
+  "/",
+  requireAuth,
+  async (
+    req: AuthenticatedRequest,
+    res: Response<NovelSummary | { error: string }>,
+    next: NextFunction
+  ) => {
+    try {
+      if (!req.user) {
+        res.status(401).end();
+        return;
+      }
+
+      const input = CreateNovelInputSchema.parse(req.body);
+      const created = await createNovel(input);
+      res.status(201).json(created);
+    } catch (err: unknown) {
+      if (err instanceof NovelError) {
+        res.status(err.statusCode).json({ error: err.message });
+        return;
+      }
       next(err);
     }
   }

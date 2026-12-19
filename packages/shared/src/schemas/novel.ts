@@ -77,6 +77,39 @@ export const PaginatedNovelsResponseSchema = z.object({
   }),
 });
 
+export const CreateNovelInputSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(2, "Title must be at least 2 characters")
+    .max(200, "Title must be at most 200 characters"),
+  authorName: z
+    .string()
+    .trim()
+    .min(1, "Author name is required")
+    .max(120, "Author name must be at most 120 characters"),
+  synopsis: z
+    .string()
+    .trim()
+    .min(20, "Synopsis must be at least 20 characters")
+    .max(4000, "Synopsis must be at most 4000 characters"),
+  status: NovelStatusSchema.default("ongoing"),
+  chapterCount: z.coerce.number().int().nonnegative().default(0),
+  sourcePlatform: z
+    .string()
+    .trim()
+    .min(1, "Source platform is required")
+    .max(80, "Source platform must be at most 80 characters"),
+  sourceUrl: z.string().trim().url("Enter a valid http(s) URL"),
+  coverUrl: z
+    .string()
+    .trim()
+    .url("Enter a valid cover image URL")
+    .nullable()
+    .optional(),
+  tagIds: z.array(z.coerce.number().int().positive()).max(15).default([]),
+});
+
 export type NovelStatus = z.infer<typeof NovelStatusSchema>;
 export type TagCategory = z.infer<typeof TagCategorySchema>;
 export type NovelSort = z.infer<typeof NovelSortSchema>;
@@ -84,3 +117,4 @@ export type TagDTO = z.infer<typeof TagSchema>;
 export type NovelSummary = z.infer<typeof NovelSummarySchema>;
 export type NovelSearchQuery = z.infer<typeof NovelSearchQuerySchema>;
 export type PaginatedNovelsResponse = z.infer<typeof PaginatedNovelsResponseSchema>;
+export type CreateNovelInput = z.infer<typeof CreateNovelInputSchema>;
