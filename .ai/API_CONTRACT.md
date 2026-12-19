@@ -16,3 +16,13 @@
 - `GET /api/reviews/novel/:novelId` — Public; returns `ReviewDTO[]` newest first.
 - `PUT /api/reviews/novel/:novelId` — Requires auth; upserts `{ rating, body }` and recalculates novel `avgRating` and `ratingCount`.
 - `DELETE /api/reviews/novel/:novelId` — Requires auth; deletes the current user's review and recalculates novel rating stats.
+
+## Reading Lists (`/api/lists`)
+- `GET /api/lists` — Public; returns public `ListSummaryDTO[]` newest first with `itemCount`.
+- `GET /api/lists/me` — Requires auth; returns all lists owned by the current user.
+- `GET /api/lists/:listId` — Returns `ListDetailDTO` with hydrated novels (public, or owner-only if private).
+- `POST /api/lists` — Requires auth; creates a new reading list.
+- `PATCH /api/lists/:listId` — Requires auth & ownership; updates title, description, or visibility.
+- `DELETE /api/lists/:listId` — Requires auth & ownership; deletes a list.
+- `POST /api/lists/:listId/items` — Requires auth & ownership; adds/updates `{ novelId, note }` in a list.
+- `DELETE /api/lists/:listId/items/:novelId` — Requires auth & ownership; removes a novel from a list.

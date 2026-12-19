@@ -8,6 +8,7 @@ import { novelsRouter } from "./features/novels/novels.routes";
 import { trackerRouter } from "./features/tracker/tracker.routes";
 import { errorHandler } from "./middleware/errorHandler";
 import { reviewsRouter } from "./features/reviews/reviews.routes";
+import { listsRouter } from "./features/lists/lists.routes";
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/novels", novelsRouter);
 app.use("/api/tracker", trackerRouter);
 app.use("/api/reviews", reviewsRouter);
+app.use("/api/lists", listsRouter);
 
 app.use(errorHandler);
 
